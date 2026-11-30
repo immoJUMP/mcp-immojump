@@ -387,7 +387,9 @@ def register(mcp):
         - url: the web address; only http and https are accepted
         - title: label of the link, 1 to 255 characters. For the listing URL use
           "Inserat": the web app recognises the listing link by that title or by
-          the portal's host and shows it in the column "Zur Anzeige".
+          the portal's host. It shows it in the column "Zur Anzeige" only when
+          the property has no listing link from an import (an imported link
+          keeps priority) -- do not promise that the column switches.
         - notes: optional remark on the link, at most 4000 characters
 
         Call immobilien_links_list first and do not add a URL twice; the backend
@@ -418,7 +420,9 @@ def register(mcp):
         """Remove a link from a property permanently.
 
         link_id: UUID of the link (the id from immobilien_links_list), not the
-        property ID. An unknown link_id is answered with HTTP 404.
+        property ID; anything but a UUID is rejected before a request is sent.
+        Only pass ids that immobilien_links_list returned for this property.
+        An unknown link_id is answered with HTTP 404.
         """
 
         result = _call_with_client(
