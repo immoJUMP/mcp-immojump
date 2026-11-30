@@ -16,6 +16,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `link_id` muss eine UUID, `immobilie_id` eine schlichte ID sein: Sonst
   ginge kein Request raus (httpx faltet `..` im Pfad zusammen, ein
   „Link löschen“ träfe sonst eine andere Route).
+- `immobilien_create` fordert den Agenten auf, den Inserats- bzw. Quell-Link
+  direkt nach dem Anlegen ungefragt über `immobilien_links_add` abzulegen;
+  `immobilien_patch` leitet eine für die Notiz gedachte Adresse dorthin um.
 - `immobilien_get`, `immobilien_create` und `immobilien_patch` sagen ausdrücklich, dass Links und
   die Inserats-URL nicht ins Notizfeld und nicht in `daten` gehören, sondern
   über die Link-Werkzeuge laufen; `immobilien_get` nennt das Feld
