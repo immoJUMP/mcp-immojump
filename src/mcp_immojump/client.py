@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+import re
 import os
 
 import copy
@@ -230,6 +232,32 @@ _READ_ONLY_NEXT_STEP = (
     'trennen und mit dem neuen Schlüssel neu verbinden. Nicht erneut versuchen: '
     'Mit dem aktuellen Schlüssel scheitert jede Änderung.'
 )
+
+
+_PLAIN_ID = re.compile(r'[A-Za-z0-9_-]+')
+
+
+def _path_id(field_name: str, value: Any) -> str:
+    """An ID that stays exactly one path segment.
+
+    httpx collapses ``..`` segments, so an unchecked ID could turn e.g. a
+    "delete link" call into a DELETE on a different route.
+    """
+    text = str(value).strip() if value is not None else ''
+    if not _PLAIN_ID.fullmatch(text):
+        raise ValueError(f'{field_name} must be a plain ID (letters, digits, "-", "_"), got {value!r}')
+    return text
+
+
+def _path_uuid(field_name: str, value: Any) -> str:
+    text = str(value).strip() if value is not None else ''
+    try:
+        uuid.UUID(text)
+    except ValueError:
+        raise ValueError(f'{field_name} must be a UUID, got {value!r}') from None
+    if not _PLAIN_ID.fullmatch(text):  # uuid.UUID also takes "{...}" and "urn:uuid:..."
+        raise ValueError(f'{field_name} must be a UUID, got {value!r}')
+    return text
 
 
 class ImmojumpAPIError(RuntimeError):
@@ -495,6 +523,7 @@ class ImmojumpAPIClient:
     # Links of a property (resource links: listing URL, data room, Drive folder)
 
     def immobilien_links_list(self, *, immobilie_id: str) -> Any:
+        immobilie_id = _path_id('immobilie_id', immobilie_id)
         return self._request('GET', f'/api/resource-links/immobilie/{immobilie_id}')
 
     def immobilien_links_add(
@@ -508,12 +537,14 @@ class ImmojumpAPIClient:
         # The route validates title (1-255), url (http/https only) and notes
         # (max 4000) and answers 400 with the offending field; nothing is
         # checked or derived here.
+        immobilie_id = _path_id('immobilie_id', immobilie_id)
         payload: dict[str, Any] = {'title': title, 'url': url}
         if notes is not None:
             payload['notes'] = notes
         return self._request('POST', f'/api/resource-links/immobilie/{immobilie_id}', json=payload)
 
     def immobilien_links_delete(self, *, link_id: str) -> Any:
+        link_id = _path_uuid('link_id', link_id)
         return self._request('DELETE', f'/api/resource-links/{link_id}')
 
     # ------------------------------------------------------------------

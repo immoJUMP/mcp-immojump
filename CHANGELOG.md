@@ -13,6 +13,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   schrieb den Inserats-Link ins Notizfeld. Für den Inserats-Link `title`
   „Inserat“ verwenden, nur `http`/`https`. In allen Servern mit
   Immobilien-Werkzeugen (Standard 96, Profi 140, Full 181, Properties 48).
+  `link_id` muss eine UUID, `immobilie_id` eine schlichte ID sein: Sonst
+  ginge kein Request raus (httpx faltet `..` im Pfad zusammen, ein
+  „Link löschen“ träfe sonst eine andere Route).
 - `immobilien_get`, `immobilien_create` und `immobilien_patch` sagen ausdrücklich, dass Links und
   die Inserats-URL nicht ins Notizfeld und nicht in `daten` gehören, sondern
   über die Link-Werkzeuge laufen; `immobilien_get` nennt das Feld

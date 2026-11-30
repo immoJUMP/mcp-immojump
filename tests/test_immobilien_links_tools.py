@@ -182,6 +182,70 @@ def test_links_delete_deletes_by_link_id(tools, captured):
 
 
 # ---------------------------------------------------------------------------
+# IDs stay one path segment: httpx collapses ".." and a "delete link" call
+# would otherwise reach a different DELETE route (e.g. the property itself).
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize('link_id', [
+    '../v2/immobilien/immo-1', f'{LINK_ID}/../../v2/immobilien/immo-1', 'immo-1', '', None, f'{LINK_ID}?x=1',
+])
+def test_links_delete_rejects_anything_but_a_uuid_without_a_request(tools, captured, link_id):
+    with pytest.raises(ValueError, match='link_id'):
+        tools['immobilien_links_delete'].fn(link_id=link_id)
+    assert captured == []
+
+
+@pytest.mark.parametrize('immobilie_id', ['../search', 'immo-1/reorder', 'a b', 'immo-1?x=1', '', None, '..'])
+def test_links_list_and_add_reject_ids_that_change_the_path(tools, captured, immobilie_id):
+    with pytest.raises(ValueError, match='immobilie_id'):
+        tools['immobilien_links_list'].fn(immobilie_id=immobilie_id)
+    with pytest.raises(ValueError, match='immobilie_id'):
+        tools['immobilien_links_add'].fn(immobilie_id=immobilie_id, url='https://example.com', title='Inserat')
+    assert captured == []
+
+
+def test_links_delete_accepts_an_uppercase_uuid(tools, captured):
+    tools['immobilien_links_delete'].fn(link_id=LINK_ID.upper())
+    assert captured[0].url.path == f'/api/resource-links/{LINK_ID.upper()}'
+
+
+# ---------------------------------------------------------------------------
+# What the agent gets back
+# ---------------------------------------------------------------------------
+
+def _client_answering(monkeypatch, response: httpx.Response):
+    def fake_call_with_client(*, base_url, token, organisation_id, callback):
+        creds = ImmojumpCredentials(base_url='http://localhost:8081', token='tok', organisation_id='org-1')
+        transport = httpx.MockTransport(lambda request: response)
+        with ImmojumpAPIClient(creds, transport=transport) as client:
+            return callback(client)
+
+    monkeypatch.setattr(immobilien_tools, '_call_with_client', fake_call_with_client)
+
+
+def test_links_list_passes_an_empty_list_through(tools, monkeypatch):
+    _client_answering(monkeypatch, httpx.Response(200, json=[]))
+
+    assert tools['immobilien_links_list'].fn(immobilie_id='immo-1') == {'ok': True, 'result': []}
+
+
+def test_links_delete_of_an_unknown_link_is_an_error_not_a_success(tools, monkeypatch):
+    from mcp_immojump.client import ImmojumpAPIError
+
+    _client_answering(monkeypatch, httpx.Response(404, json={'message': 'Resource link not found'}))
+
+    with pytest.raises(ImmojumpAPIError, match='Resource link not found'):
+        tools['immobilien_links_delete'].fn(link_id=LINK_ID)
+
+
+def test_links_add_does_not_promise_that_the_column_switches(tools):
+    description = tools['immobilien_links_add'].description
+    assert 'Zur Anzeige' in description
+    # only a fallback: an imported listing link keeps priority
+    assert 'no listing link from an import' in description
+
+
+# ---------------------------------------------------------------------------
 # Descriptions: where links belong
 # ---------------------------------------------------------------------------
 
