@@ -288,3 +288,26 @@ def test_patch_keeps_what_it_said_before(tools):
     description = tools['immobilien_patch'].description
     for needle in ('STATUS_VIA_PUT', 'immobilien_update_status', 'ETW', 'Sonstiges'):
         assert needle in description, needle
+
+
+# ---------------------------------------------------------------------------
+# The agent stores the listing link on its own. Before these tools existed,
+# agents wrote it into the notes of every property they created.
+# ---------------------------------------------------------------------------
+
+def test_create_tells_the_agent_to_store_the_source_link_without_being_asked(tools):
+    description = ' '.join(tools['immobilien_create'].description.split())
+    assert 'always call immobilien_links_add right after creating' in description
+    assert 'without being asked' in description
+    assert 'title "Inserat"' in description
+
+
+def test_patch_redirects_a_url_meant_for_the_notes(tools):
+    description = ' '.join(tools['immobilien_patch'].description.split())
+    assert 'about to write a web address into notes' in description
+    assert 'immobilien_links_add' in description
+
+
+def test_links_add_is_described_as_the_default_step_after_creating(tools):
+    description = ' '.join(tools['immobilien_links_add'].description.split())
+    assert 'right after immobilien_create' in description

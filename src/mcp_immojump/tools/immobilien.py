@@ -197,9 +197,12 @@ def register(mcp):
         - status_id: pipeline status to place the property in
 
         Links and the listing URL do NOT belong in the notes field (notes) and
-        not in daten: after creating the property, store the listing URL with
-        immobilien_links_add (title "Inserat"). immobilien_links_list reads the
-        links, immobilien_links_delete removes one.
+        not in daten. If the property comes from a listing or any other web page,
+        always call immobilien_links_add right after creating it (url = that
+        page, title "Inserat" for the listing) -- without being asked. Only then
+        is the source a clickable link on the property that people and agents
+        find again; a URL inside notes is plain text nobody can filter for.
+        immobilien_links_list reads the links, immobilien_links_delete removes one.
         """
 
         payload = _require_dict(field_name='data', value=data)
@@ -260,7 +263,9 @@ def register(mcp):
 
         Links and the listing URL do NOT belong in the notes field (notes) and
         not in daten: they are not updated here. Use immobilien_links_list,
-        immobilien_links_add and immobilien_links_delete instead.
+        immobilien_links_add and immobilien_links_delete instead. If you are
+        about to write a web address into notes, stop and call
+        immobilien_links_add with it; notes may say what the link is about.
         """
 
         payload = _require_dict(field_name='data', value=data)
@@ -382,7 +387,9 @@ def register(mcp):
         """Add a link to a property. This is the place for the listing URL
         (ImmoScout, Kleinanzeigen, the agent's website, ...), the data room, a
         Drive folder and any other web address that belongs to the property --
-        not the property's notes field and not daten.
+        not the property's notes field and not daten. Call it right after
+        immobilien_create whenever the property comes from a web page, without
+        being asked.
 
         - url: the web address; only http and https are accepted
         - title: label of the link, 1 to 255 characters. For the listing URL use
