@@ -492,6 +492,30 @@ class ImmojumpAPIClient:
             payload['target_type'] = target_type
         return self._request('POST', f'/api/v2/immobilien/{immobilie_id}/split-units', json=payload)
 
+    # Links of a property (resource links: listing URL, data room, Drive folder)
+
+    def immobilien_links_list(self, *, immobilie_id: str) -> Any:
+        return self._request('GET', f'/api/resource-links/immobilie/{immobilie_id}')
+
+    def immobilien_links_add(
+        self,
+        *,
+        immobilie_id: str,
+        url: str,
+        title: str,
+        notes: str | None = None,
+    ) -> Any:
+        # The route validates title (1-255), url (http/https only) and notes
+        # (max 4000) and answers 400 with the offending field; nothing is
+        # checked or derived here.
+        payload: dict[str, Any] = {'title': title, 'url': url}
+        if notes is not None:
+            payload['notes'] = notes
+        return self._request('POST', f'/api/resource-links/immobilie/{immobilie_id}', json=payload)
+
+    def immobilien_links_delete(self, *, link_id: str) -> Any:
+        return self._request('DELETE', f'/api/resource-links/{link_id}')
+
     # ------------------------------------------------------------------
     # Contacts – CRUD
     # ------------------------------------------------------------------

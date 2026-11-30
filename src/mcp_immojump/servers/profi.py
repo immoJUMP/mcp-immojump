@@ -1,4 +1,4 @@
-"""Profi MCP server — 131 tools for professional investors.
+"""Profi MCP server — 140 tools for professional investors.
 
 Standard + Deals, Tickets, Milestones, Custom Fields, Email (inbox + send).
 """

@@ -230,6 +230,100 @@ def test_immobilien_contacts_path():
 
 
 # ---------------------------------------------------------------------------
+# Immobilien – Links (resource links: listing URL, data room, Drive folder)
+# ---------------------------------------------------------------------------
+
+def test_immobilien_links_list_path():
+    captured = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        captured['method'] = req.method
+        captured['path'] = req.url.path
+        return httpx.Response(200, json=[{'id': 'link-1', 'title': 'Inserat'}])
+
+    with _capture_client(handler) as client:
+        result = client.immobilien_links_list(immobilie_id='imm-1')
+
+    assert captured['method'] == 'GET'
+    assert captured['path'] == '/api/resource-links/immobilie/imm-1'
+    assert result == [{'id': 'link-1', 'title': 'Inserat'}]
+
+
+def test_immobilien_links_add_path_and_body():
+    captured = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        captured['method'] = req.method
+        captured['path'] = req.url.path
+        captured['json'] = json.loads(req.read())
+        return httpx.Response(201, json={'id': 'link-1'})
+
+    with _capture_client(handler) as client:
+        client.immobilien_links_add(
+            immobilie_id='imm-1',
+            url='https://www.immobilienscout24.de/expose/123456789',
+            title='Inserat',
+            notes='Angebot vom Makler',
+        )
+
+    assert captured['method'] == 'POST'
+    assert captured['path'] == '/api/resource-links/immobilie/imm-1'
+    assert captured['json'] == {
+        'title': 'Inserat',
+        'url': 'https://www.immobilienscout24.de/expose/123456789',
+        'notes': 'Angebot vom Makler',
+    }
+
+
+def test_immobilien_links_add_leaves_notes_out_when_not_given():
+    captured = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        captured['json'] = json.loads(req.read())
+        return httpx.Response(201, json={'id': 'link-1'})
+
+    with _capture_client(handler) as client:
+        client.immobilien_links_add(
+            immobilie_id='imm-1', url='https://example.com/datenraum', title='Datenraum',
+        )
+
+    assert captured['json'] == {'title': 'Datenraum', 'url': 'https://example.com/datenraum'}
+
+
+def test_immobilien_links_add_surfaces_the_backend_validation_errors():
+    """The route answers a bad URL with 400 + errors; the model must see which field."""
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            400, json={'message': 'Validation failed', 'errors': {'url': ['Not a valid URL.']}},
+        )
+
+    with _capture_client(handler) as client:
+        with pytest.raises(Exception) as excinfo:
+            client.immobilien_links_add(immobilie_id='imm-1', url='ftp://x', title='Inserat')
+
+    text = str(excinfo.value)
+    assert '400' in text
+    assert 'Validation failed' in text
+    assert 'Not a valid URL.' in text
+
+
+def test_immobilien_links_delete_method_and_path():
+    captured = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        captured['method'] = req.method
+        captured['path'] = req.url.path
+        return httpx.Response(200, json={'success': True})
+
+    with _capture_client(handler) as client:
+        result = client.immobilien_links_delete(link_id='0b9d6c1e-6f0a-4d0c-9a51-3a1c5f1f2a77')
+
+    assert captured['method'] == 'DELETE'
+    assert captured['path'] == '/api/resource-links/0b9d6c1e-6f0a-4d0c-9a51-3a1c5f1f2a77'
+    assert result == {'success': True}
+
+
+# ---------------------------------------------------------------------------
 # Units
 # ---------------------------------------------------------------------------
 

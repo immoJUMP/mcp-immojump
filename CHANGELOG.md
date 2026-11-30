@@ -6,6 +6,17 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 ### Added
+- Links am Objekt: `immobilien_links_list`, `immobilien_links_add`
+  (`immobilie_id`, `url`, `title`, optional `notes`) und
+  `immobilien_links_delete` (`link_id`) für Inserats-Link, Datenraum,
+  Drive-Ordner. Vorher gab es kein Werkzeug dafür; der Agent eines Kunden
+  schrieb den Inserats-Link ins Notizfeld. Für den Inserats-Link `title`
+  „Inserat“ verwenden, nur `http`/`https`. In allen Servern mit
+  Immobilien-Werkzeugen (Standard 96, Profi 140, Full 181, Properties 48).
+- `immobilien_get`, `immobilien_create` und `immobilien_patch` sagen ausdrücklich, dass Links und
+  die Inserats-URL nicht ins Notizfeld und nicht in `daten` gehören, sondern
+  über die Link-Werkzeuge laufen; `immobilien_get` nennt das Feld
+  `resource_links`.
 - `units_create`/`units_update` nennen `bad_erneuert` und `boden_erneuert`:
   Jahr der letzten Erneuerung von Bad bzw. Böden der Einheit als ganze Zahl
   (1800 bis laufendes Jahr); `null` oder `""` leert, sonst HTTP 400.

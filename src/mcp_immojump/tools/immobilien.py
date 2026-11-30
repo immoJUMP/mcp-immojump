@@ -161,6 +161,13 @@ def register(mcp):
         """Get full details for a single property by ID.
 
         Returns all fields: address, financials, status, tags, units, etc.
+
+        Links of the property (listing URL, data room, Drive folder, ...) come
+        as resource_links (id, title, url, notes, order_index) where the backend
+        already returns that field; if it is missing, call immobilien_links_list.
+        Links and the listing URL do NOT belong in the notes field (notes) and
+        not in daten: read them with immobilien_links_list, add them with
+        immobilien_links_add and remove them with immobilien_links_delete.
         """
 
         result = _call_with_client(
@@ -188,6 +195,11 @@ def register(mcp):
         - daten: the property data, e.g. {"adresse": "Roermonder Str. 15,
           52072 Aachen", "kaufpreis": 380000, "baujahr": 1965}
         - status_id: pipeline status to place the property in
+
+        Links and the listing URL do NOT belong in the notes field (notes) and
+        not in daten: after creating the property, store the listing URL with
+        immobilien_links_add (title "Inserat"). immobilien_links_list reads the
+        links, immobilien_links_delete removes one.
         """
 
         payload = _require_dict(field_name='data', value=data)
@@ -245,6 +257,10 @@ def register(mcp):
         {"kaufpreis": 350000, "wohnflaeche": 85}
         type takes the property type code ETW, EFH, MFH, WGH, GEW or Sonstiges
         (German labels such as "Gewerbe" are accepted).
+
+        Links and the listing URL do NOT belong in the notes field (notes) and
+        not in daten: they are not updated here. Use immobilien_links_list,
+        immobilien_links_add and immobilien_links_delete instead.
         """
 
         payload = _require_dict(field_name='data', value=data)
@@ -328,6 +344,88 @@ def register(mcp):
             token=token,
             organisation_id=organisation_id,
             callback=lambda client: client.immobilien_contacts(immobilie_id=immobilie_id),
+        )
+        return _ok(result)
+
+    @mcp.tool(annotations=read_only())
+    def immobilien_links_list(
+        immobilie_id,
+        token=None,
+        organisation_id=None,
+        base_url=None,
+    ):
+        """List the links stored on a property (listing URL, data room, Drive folder, ...).
+
+        Returns a list of links with id, title, url, notes and order_index. The
+        id is what immobilien_links_delete takes. Call this before
+        immobilien_links_add to see whether a URL is already there.
+        """
+
+        result = _call_with_client(
+            base_url=base_url,
+            token=token,
+            organisation_id=organisation_id,
+            callback=lambda client: client.immobilien_links_list(immobilie_id=immobilie_id),
+        )
+        return _ok(result)
+
+    @mcp.tool(annotations=write_op())
+    def immobilien_links_add(
+        immobilie_id,
+        url,
+        title,
+        notes=None,
+        token=None,
+        organisation_id=None,
+        base_url=None,
+    ):
+        """Add a link to a property. This is the place for the listing URL
+        (ImmoScout, Kleinanzeigen, the agent's website, ...), the data room, a
+        Drive folder and any other web address that belongs to the property --
+        not the property's notes field and not daten.
+
+        - url: the web address; only http and https are accepted
+        - title: label of the link, 1 to 255 characters. For the listing URL use
+          "Inserat": the web app recognises the listing link by that title or by
+          the portal's host and shows it in the column "Zur Anzeige".
+        - notes: optional remark on the link, at most 4000 characters
+
+        Call immobilien_links_list first and do not add a URL twice; the backend
+        does not check for duplicates. An invalid value is rejected with HTTP 400
+        and the offending field. Returns the created link with its id.
+        """
+
+        result = _call_with_client(
+            base_url=base_url,
+            token=token,
+            organisation_id=organisation_id,
+            callback=lambda client: client.immobilien_links_add(
+                immobilie_id=immobilie_id,
+                url=url,
+                title=title,
+                notes=notes,
+            ),
+        )
+        return _ok(result)
+
+    @mcp.tool(annotations=destructive_op())
+    def immobilien_links_delete(
+        link_id,
+        token=None,
+        organisation_id=None,
+        base_url=None,
+    ):
+        """Remove a link from a property permanently.
+
+        link_id: UUID of the link (the id from immobilien_links_list), not the
+        property ID. An unknown link_id is answered with HTTP 404.
+        """
+
+        result = _call_with_client(
+            base_url=base_url,
+            token=token,
+            organisation_id=organisation_id,
+            callback=lambda client: client.immobilien_links_delete(link_id=link_id),
         )
         return _ok(result)
 

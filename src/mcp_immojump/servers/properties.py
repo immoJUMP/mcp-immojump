@@ -1,7 +1,7 @@
 """immoJUMP Properties MCP server.
 
-Domains: Immobilien, Units, Loans, Milestones, Documents, Images, Valuation.
-~41 tools.
+Domains: Immobilien (incl. links), Units, Loans, Milestones, Documents, Images, Valuation.
+~48 tools.
 """
 
 from ._base import create_server, run_server
