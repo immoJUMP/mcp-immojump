@@ -1,6 +1,6 @@
-"""Standard MCP server — 89 tools for everyday investor workflows.
+"""Standard MCP server — 96 tools for everyday investor workflows.
 
-Covers: Immobilien, Units, Kontakte, Aktivitäten, Activity Templates,
+Covers: Immobilien (incl. links), Units, Kontakte, Aktivitäten, Activity Templates,
 Pipelines, Statuses, Tags, Dokumente.
 """
 from ._base import create_server, run_server

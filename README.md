@@ -28,17 +28,18 @@ API-Endpoints.
    - *"Analysiere das Exposé und erstelle die Einheit in immoJUMP."*
    - *"Finde doppelte Kontakte und merge sie nach Rückfrage."*
 
-Verfuegbar sind 87 Tools (Standard-Tier: Kontakte, Immobilien, Units,
+Verfuegbar sind 96 Tools (Standard-Tier: Kontakte, Immobilien, Units,
 Aktivitaeten, Pipelines, Statuses, Dokumente, Tags, Activity-Templates).
 Die komplette Liste sieht man im Client nach der Verbindung oder mit
 `npx @modelcontextprotocol/inspector https://mcp.immojump.de/mcp`.
 
 ## Scope
 
-Abgedeckt (Standard-Tier, 87 Tools):
+Abgedeckt (Standard-Tier, 96 Tools):
 
 - Kontakte inkl. Import (Preview/Commit), Dubletten-Merge, Activities
 - Immobilien inkl. Suche, Units, Milestones, Dokumente
+- Links am Objekt (Inserat, Datenraum, Drive-Ordner) lesen, hinzufuegen, entfernen
 - Pipeline- und Status-Management (CRUD, Reorder, Inbound-Aliases)
 - Activity-Templates inkl. sicherem Outcome-Update mit Dry-Run
 - Tags auf Entity-Ebene
@@ -60,6 +61,8 @@ Nicht im Scope:
 - `POST /api/contacts/import-jobs/<job_id>/cancel`
 - `GET /api/contacts/duplicates`
 - `POST /api/contacts/merge`
+- `GET|POST /api/resource-links/immobilie/<immobilie_id>`
+- `DELETE /api/resource-links/<link_id>`
 - `GET /api/pipelines/<orga_id>/pipelines/count`
 - `GET|POST /api/pipelines/<orga_id>/pipelines`
 - `GET|PUT|DELETE /api/pipelines/pipelines/<pipeline_id>`
@@ -111,7 +114,7 @@ Domain-Gliederung (je ein Modul unter `src/mcp_immojump/tools/`):
 | Modul | Tools | Inhalt |
 |-------|------:|--------|
 | `connection` | 1 | Credential-Check |
-| `immobilien` | 12 | Immobilien + Units-Split + Transfer |
+| `immobilien` | 19 | Immobilien + Links + Investoren-Ueberblick + Units-Split + Transfer |
 | `units` | 5 | Einheiten pro Immobilie |
 | `contacts` | 19 | CRUD, Import, Dubletten, Merge |
 | `activities` | 11 | Aktivitaeten inkl. Property-Bindung |
