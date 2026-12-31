@@ -1,6 +1,24 @@
 from .._shared import _call_with_client, _ok, _require_dict, _require_list, destructive_op, read_only, write_op
 
 
+def _stand_hinweis(stand_antwort) -> str | None:
+    """Why there is no summary to read, in words the agent can pass on; None if there is one."""
+    if not isinstance(stand_antwort, dict) or 'aktiv' not in stand_antwort:
+        raise ValueError('Dieser immoJUMP-Server liefert (noch) keinen „Stand der Dinge“.')
+    if not stand_antwort['aktiv']:
+        return (
+            'Der „Stand der Dinge“ ist hier nicht verfügbar: Entweder ist er für diese Organisation '
+            'nicht freigeschaltet, oder dem Zugang fehlen die Rechte, Aktivitäten, Dokumente und '
+            'Kontakte zu lesen. Über den Stand des Objekts sagt das nichts aus.'
+        )
+    if stand_antwort.get('stand') is not None:
+        return None
+    if stand_antwort.get('in_arbeit'):
+        return 'Die erste Zusammenfassung wird gerade erstellt. Bitte später noch einmal abrufen.'
+    grund = stand_antwort.get('aktualisieren_hinweis')
+    return ' '.join(filter(None, ['Zu diesem Objekt gibt es noch keine Zusammenfassung.', grund]))
+
+
 def register(mcp):
     @mcp.tool(annotations=read_only())
     def property_intelligence_get(immobilie_id, token=None, organisation_id=None, base_url=None):
@@ -177,6 +195,41 @@ def register(mcp):
             callback=lambda client: client.immobilien_get(immobilie_id=immobilie_id),
         )
         return _ok(result)
+
+    @mcp.tool(annotations=read_only())
+    def immobilien_stand_get(
+        immobilie_id,
+        token=None,
+        organisation_id=None,
+        base_url=None,
+    ):
+        """Read where a property stands ("Wie ist der Stand bei Objekt X?").
+
+        Returns the stored "Stand der Dinge": a summary per property with a key
+        sentence (kernsatz), points (punkte), events (ereignisse), open promises
+        by others (zusagen) and the sources (quellen) of each entry. Reading
+        changes nothing on the property and does not mark anything as seen.
+        Call something done (erledigt) only if a source proves it; a promise in
+        zusagen is still open.
+
+        - erstellt_at is the age of the summary; veraltet and neue_eintraege say
+          whether newer entries are not part of it yet
+        - variante (ankauf or bestand) and neu_seit_besuch (what is new since the
+          user's last visit) are missing on older servers
+        - hinweis, next to result, says in plain words why there is no summary:
+          not available, being created right now, or not enough material yet
+
+        For the raw entries use activities_list_by_property and documents_list.
+        """
+
+        result = _call_with_client(
+            base_url=base_url,
+            token=token,
+            organisation_id=organisation_id,
+            callback=lambda client: client.immobilien_stand_get(immobilie_id=immobilie_id),
+        )
+        hinweis = _stand_hinweis(result)
+        return {**_ok(result), 'hinweis': hinweis} if hinweis else _ok(result)
 
     @mcp.tool(annotations=write_op())
     def immobilien_create(

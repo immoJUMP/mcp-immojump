@@ -478,6 +478,12 @@ class ImmojumpAPIClient:
     def immobilien_get(self, *, immobilie_id: str) -> Any:
         return self._request('GET', f'/api/v2/immobilien/{immobilie_id}')
 
+    def immobilien_stand_get(self, *, immobilie_id: str) -> Any:
+        # Never follow up with POST .../stand/gesehen: that marks the summary as
+        # seen by the token's user and clears their "new since last visit".
+        immobilie_id = _path_id('immobilie_id', immobilie_id)
+        return self._request('GET', f'/api/immobilien/{immobilie_id}/stand')
+
     def immobilien_create(self, *, data: dict[str, Any]) -> Any:
         payload = dict(data)
         payload.setdefault('organisation_id', self.credentials.organisation_id)

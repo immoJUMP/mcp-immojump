@@ -1,4 +1,4 @@
-"""Standard MCP server — 96 tools for everyday investor workflows.
+"""Standard MCP server — 97 tools for everyday investor workflows.
 
 Covers: Immobilien (incl. links), Units, Kontakte, Aktivitäten, Activity Templates,
 Pipelines, Statuses, Tags, Dokumente.

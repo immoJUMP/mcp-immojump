@@ -6,6 +6,13 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 ### Added
+- `immobilien_stand_get` (`immobilie_id`) liest den „Stand der Dinge“ eines
+  Objekts: gespeicherte Zusammenfassung mit Kernsatz, Punkten, Ereignissen,
+  offenen Zusagen und Quellen. Nur lesend, setzt „Neu seit deinem letzten
+  Besuch“ nicht zurück. Gibt es nichts zu lesen, sagt `hinweis` neben `result`
+  warum (nicht verfügbar, wird gerade erstellt, noch zu wenig Stoff). In allen
+  Servern mit Immobilien-Werkzeugen (Standard 97, Profi 141, Full 182,
+  Properties 49).
 - Links am Objekt: `immobilien_links_list`, `immobilien_links_add`
   (`immobilie_id`, `url`, `title`, optional `notes`) und
   `immobilien_links_delete` (`link_id`) für Inserats-Link, Datenraum,
