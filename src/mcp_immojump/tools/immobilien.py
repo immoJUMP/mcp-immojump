@@ -208,7 +208,10 @@ def register(mcp):
         Returns the stored "Stand der Dinge": a summary per property with a key
         sentence (kernsatz), points (punkte), events (ereignisse), open promises
         by others (zusagen) and the sources (quellen) of each entry. Reading
-        changes nothing on the property and does not mark anything as seen.
+        changes nothing on the property and does not mark anything as seen. If
+        a property has enough history but no summary yet, the first read queues
+        one in the background (limited per organisation and day); read again
+        later to get it.
         Call something done (erledigt) only if a source proves it; a promise in
         zusagen is still open.
 
